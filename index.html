@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SUPPORT TEAM</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :focus {
+            outline: none !important;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0088cc, #00a2e8);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.5s ease;
+        }
+        
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            height: 90vh;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-mode .container {
+            background: #2d3748;
+            color: white;
+        }
+        
+        /* Dashboard Icon */
+        .dashboard-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.9);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: #0088cc;
+            font-size: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        body.dark-mode .dashboard-icon {
+            background: rgba(45, 55, 72, 0.9);
+            color: #63b3ed;
+        }
+        
+        .dashboard-icon:hover {
+            background: white;
+            transform: scale(1.1);
+        }
+        
+        body.dark-mode .dashboard-icon:hover {
+            background: #4a5568;
+        }
+        
+        /* Sidebar Menu */
+        .sidebar-menu {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 300px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        body.dark-mode .sidebar-menu {
+            background: #2d3748;
+            color: white;
+        }
+        
+        .sidebar-menu.active {
+            right: 0;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        body.dark-mode .sidebar-header {
+            border-bottom: 1px solid #4a5568;
+        }
+        
+        .sidebar-title {
+            font-size: 20px;
+            color: #0088cc;
+            font-weight: 600;
+        }
+        
+        body.dark-mode .sidebar-title {
+            color: #63b3ed;
+        }
+        
+        .close-sidebar {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        body.dark-mode .close-sidebar {
+            color: #cbd5e0;
+        }
+        
+        .menu-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .menu-item:hover {
+            background: #f0f0f0;
+        }
+        
+        body.dark-mode .menu-item:hover {
+            background: #4a5568;
+        }
+        
+        .menu-item i {
+            margin-right: 15px;
+            font-size: 18px;
+            color: #0088cc;
+            width: 24px;
+            text-align: center;
+        }
+        
+        body.dark-mode .menu-item i {
+            color: #63b3ed;
+        }
+        
+        /* Loading Animation */
+        #loading-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0088cc, #00a2e8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+        
+        body.dark-mode #loading-container {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: white;
+            font-size: 18px;
+        }
+        
+        /* Popup Modal */
+        #popup-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        
+        .popup {
+            background-color: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        body.dark-mode .popup {
+            background: #2d3748;
+            color: white;
+        }
+        
+        .popup h2 {
+            color: #0088cc;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        body.dark-mode .popup h2 {
+            color: #63b3ed;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        body.dark-mode .form-group label {
+            color: #cbd5e0;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        body.dark-mode .form-group input {
+            background: #4a5568;
+            border: 1px solid #718096;
+            color: white;
+        }
+        
+        .form-group input:focus {
+            border-color: #0088cc;
+        }
+        
+        body.dark-mode .form-group input:focus {
+            border-color: #63b3ed;
+        }
+        
+        .phone-input {
+            display: flex;
+            align-items: center;
+        }
+        
+        .phone-prefix {
+            background: #f5f5f5;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-right: none;
+            border-radius: 5px 0 0 5px;
+            color: #666;
+        }
+        
+        body.dark-mode .phone-prefix {
+            background: #4a5568;
+            border: 1px solid #718096;
+            color: #cbd5e0;
+        }
+        
+        .phone-input input {
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .optional-field {
+            color: #888;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        
+        body.dark-mode .optional-field {
+            color: #a0aec0;
+        }
+        
+        .default-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ddd;
+            margin: 10px auto;
+            display: block;
+        }
+        
+        body.dark-mode .default-photo {
+            border: 2px solid #718096;
+        }
+        
+        .photo-upload-btn {
+            background: #f0f0f0;
+            border: 1px dashed #ddd;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        body.dark-mode .photo-upload-btn {
+            background: #4a5568;
+            border: 1px dashed #718096;
+        }
+        
+        .photo-upload-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        body.dark-mode .photo-upload-btn:hover {
+            background: #718096;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #0088cc;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background-color: #00a2e8;
+        }
+        
+        .submit-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        body.dark-mode .submit-btn:disabled {
+            background-color: #718096;
+        }
+        
+        /* Chat Interface - Telegram Style */
+        #chat-container {
+            height: 100%;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            background-color: #0088cc;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.dark-mode .chat-header {
+            background-color: #2d3748;
+        }
+        
+        .chat-header .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #00a2e8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-weight: bold;
+            font-size: 18px;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        body.dark-mode .chat-header .avatar {
+            background-color: #63b3ed;
+        }
+        
+        .chat-header .user-info h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+        
+        .chat-header .user-info p {
+            margin: 0;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #e6ebf5;
+        }
+        
+        body.dark-mode .chat-messages {
+            background-color: #4a5568;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .received {
+            background-color: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        
+        body.dark-mode .received {
+            background-color: #718096;
+            color: white;
+        }
+        
+        .sent {
+            background-color: #0088cc;
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        body.dark-mode .sent {
+            background-color: #63b3ed;
+        }
+        
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            text-align: right;
+            margin-top: 5px;
+        }
+        
+        .sent .message-time {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        body.dark-mode .chat-input {
+            background-color: #2d3748;
+            border-top: 1px solid #4a5568;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        body.dark-mode .chat-input input {
+            background: #4a5568;
+            border: 1px solid #718096;
+            color: white;
+        }
+        
+        .chat-input input:focus {
+            border-color: #0088cc;
+        }
+        
+        body.dark-mode .chat-input input:focus {
+            border-color: #63b3ed;
+        }
+        
+        .send-btn {
+            background-color: #0088cc;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            margin-left: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+        
+        .send-btn:hover {
+            background-color: #00a2e8;
+        }
+        
+        body.dark-mode .send-btn {
+            background-color: #63b3ed;
+        }
+        
+        body.dark-mode .send-btn:hover {
+            background-color: #90cdf4;
+        }
+        
+        .admin-notice {
+            background-color: #ffeb3b;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+            color: #333;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        body.dark-mode .admin-notice {
+            background-color: #d69e2e;
+            color: white;
+        }
+
+        .empty-chat {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        body.dark-mode .empty-chat {
+            color: #a0aec0;
+        }
+
+        .empty-chat-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .validation-error {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        /* About and Developer Popups */
+        .info-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+        }
+        
+        .info-popup-content {
+            background-color: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        body.dark-mode .info-popup-content {
+            background: #2d3748;
+            color: white;
+        }
+        
+        .close-popup {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        body.dark-mode .close-popup {
+            color: #cbd5e0;
+        }
+        
+        .info-popup h2 {
+            color: #0088cc;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        body.dark-mode .info-popup h2 {
+            color: #63b3ed;
+        }
+        
+        .info-popup p {
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 15px;
+        }
+        
+        body.dark-mode .info-popup p {
+            color: #cbd5e0;
+        }
+        
+        /* Profile Popup */
+        .profile-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+        }
+        
+        .profile-content {
+            background-color: white;
+            width: 90%;
+            max-width: 350px;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            text-align: center;
+        }
+        
+        body.dark-mode .profile-content {
+            background: #2d3748;
+            color: white;
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 20px;
+            border: 3px solid #0088cc;
+        }
+        
+        body.dark-mode .profile-avatar {
+            border: 3px solid #63b3ed;
+        }
+        
+        .profile-name {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #0088cc;
+        }
+        
+        body.dark-mode .profile-name {
+            color: #63b3ed;
+        }
+        
+        .profile-details {
+            text-align: left;
+            margin-top: 20px;
+        }
+        
+        .profile-detail {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        body.dark-mode .profile-detail {
+            border-bottom: 1px solid #4a5568;
+        }
+        
+        .profile-label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        
+        body.dark-mode .profile-label {
+            color: #cbd5e0;
+        }
+        
+        .profile-value {
+            color: #333;
+        }
+        
+        body.dark-mode .profile-value {
+            color: white;
+        }
+        
+        /* Blocked User Message */
+        .blocked-message {
+            text-align: center;
+            padding: 20px;
+            background-color: #ffebee;
+            color: #c62828;
+            border-radius: 10px;
+            margin: 20px;
+            border: 1px solid #ffcdd2;
+        }
+        
+        body.dark-mode .blocked-message {
+            background-color: #742a2a;
+            color: #fc8181;
+            border: 1px solid #9b2c2c;
+        }
+        
+        .blocked-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        /* Dark Mode Toggle */
+        .dark-mode-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .toggle-text {
+            font-size: 14px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #0088cc;
+        }
+        
+        body.dark-mode input:checked + .toggle-slider {
+            background-color: #63b3ed;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Typing Animation */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 18px;
+            width: fit-content;
+            margin-bottom: 10px;
+            border-bottom-left-radius: 5px;
+        }
+        
+        body.dark-mode .typing-indicator {
+            background: #718096;
+        }
+        
+        .typing-dot {
+            height: 8px;
+            width: 8px;
+            border-radius: 50%;
+            background-color: #999;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+        
+        @keyframes typing {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Animation -->
+    <div id="loading-container">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading...</div>
+    </div>
+    
+    <!-- Dashboard Icon -->
+    <div class="dashboard-icon" id="dashboard-icon">
+        <i class="fas fa-ellipsis-v"></i>
+    </div>
+    
+    <!-- Sidebar Menu -->
+    <div class="sidebar-menu" id="sidebar-menu">
+        <div class="sidebar-header">
+            <div class="sidebar-title">Menu</div>
+            <button class="close-sidebar" id="close-sidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="menu-item" id="view-website">
+            <i class="fas fa-globe"></i>
+            <span>View Website</span>
+        </div>
+        <div class="menu-item" id="profile">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </div>
+        <div class="dark-mode-toggle">
+            <span class="toggle-text">Dark Mode</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="dark-mode-toggle">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+        <div class="menu-item" id="about">
+            <i class="fas fa-info-circle"></i>
+            <span>About</span>
+        </div>
+        <div class="menu-item" id="developer">
+            <i class="fas fa-code"></i>
+            <span>Developer</span>
+        </div>
+        <div class="menu-item" id="reset-data">
+            <i class="fas fa-trash-alt"></i>
+            <span>Reset Data</span>
+        </div>
+    </div>
+    
+    <!-- About Popup -->
+    <div class="info-popup" id="about-popup">
+        <div class="info-popup-content">
+            <button class="close-popup" id="close-about">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>About</h2>
+            <p>This is the X_Zone_Official support chat application. It allows users to communicate directly with the support team for any queries or assistance needed.</p>
+            <p>The application is designed to provide a seamless and user-friendly experience for all users.</p>
+        </div>
+    </div>
+    
+    <!-- Developer Popup -->
+    <div class="info-popup" id="developer-popup">
+        <div class="info-popup-content">
+            <button class="close-popup" id="close-developer">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Developer</h2>
+            <p>This application was developed by <strong>JAKIR AHEAD</strong>.</p>
+            <p>For any technical issues or feature requests, please contact the development team.</p>
+        </div>
+    </div>
+    
+    <!-- Profile Popup -->
+    <div class="profile-popup" id="profile-popup">
+        <div class="profile-content">
+            <button class="close-popup" id="close-profile">
+                <i class="fas fa-times"></i>
+            </button>
+            <img id="profile-avatar" class="profile-avatar" src="https://i.ibb.co.com/DH3Zmpdp/20251115-034512.png" alt="Profile Photo">
+            <div class="profile-name" id="profile-name">User Name</div>
+            <div class="profile-details">
+                <div class="profile-detail">
+                    <div class="profile-label">Phone Number</div>
+                    <div class="profile-value" id="profile-phone">+880XXXXXXXXX</div>
+                </div>
+                <div class="profile-detail">
+                    <div class="profile-label">Email Address</div>
+                    <div class="profile-value" id="profile-email">user@example.com</div>
+                </div>
+                <div class="profile-detail">
+                    <div class="profile-label">User ID</div>
+                    <div class="profile-value" id="profile-id">user_123456</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Popup Modal for User Info -->
+    <div id="popup-container">
+        <div class="popup">
+            <h2>Enter Your Details</h2>
+            <form id="user-form">
+                <div class="form-group">
+                    <label for="name"><span style="color: red;">Full Name</span></label>
+                    <input type="text" id="name" placeholder="Enter your full name" required>
+                    <div class="validation-error" id="name-error">Please enter your name</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="whatsapp"><span style="color: red;">WhatsApp Number</span></label>
+                    <div class="phone-input">
+                        <div class="phone-prefix">+880</div>
+                        <input type="tel" id="whatsapp" placeholder="1XXXXXXXXX" required maxlength="10">
+                    </div>
+                    <div class="validation-error" id="phone-error">অনুগ্রহ করে একটি বৈধ বাংলাদেশী ফোন নম্বর লিখুন (+880 ছাড়া)</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email"><span style="color: red;">Email Address</span></label>
+                    <input type="email" id="email" placeholder="Enter your email address" required>
+                    <div class="validation-error" id="email-error">Please enter a valid email address</div>
+                </div>
+                
+                <div class="form-group">
+                    <label></label>
+                    <img src="https://i.ibb.co.com/DH3Zmpdp/20251115-034512.png" class="default-photo" alt="Default Photo">
+                    <p style="text-align: center; font-size: 12px; color: #888; margin-top: 5px;"></p>
+                </div>
+                
+                <button type="submit" class="submit-btn" id="submit-btn">START CHATTING</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Chat Interface -->
+    <div class="container">
+        <div id="chat-container">
+            <div class="admin-notice">
+               🔥 X_Zone_Official 🔥
+            </div>
+            <div class="chat-header">
+                <div class="avatar" id="user-avatar">U</div>
+                <div class="user-info">
+                    <h3 id="chat-with">X_Zone_Official support team</h3>
+                    <p id="user-status">Online</p>
+                </div>
+            </div>
+            <div class="chat-messages" id="messages-container">
+                <!-- Messages will be displayed here -->
+                <div class="empty-chat" id="empty-chat">
+                    <div class="empty-chat-icon">💬</div>
+                    <h3>No messages yet</h3>
+                    <p>Start the conversation by sending a message</p>
+                </div>
+            </div>
+            <div class="chat-input" id="chat-input">
+                <input type="text" id="message-input" placeholder="Type a message...">
+                <button class="send-btn" id="send-button">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBSQ1h7_d1pZ9BsiAtesp0L841JzgPR3A4",
+            authDomain: "chat-app333.firebaseapp.com",
+            databaseURL: "https://chat-app333-default-rtdb.firebaseio.com",
+            projectId: "chat-app333",
+            storageBucket: "chat-app333.firebasestorage.app",
+            messagingSenderId: "935027890987",
+            appId: "1:935027890987:web:c924f356b3539058b5036e",
+            measurementId: "G-6XRQJXKZ7L"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // DOM Elements
+        const loadingContainer = document.getElementById('loading-container');
+        const popupContainer = document.getElementById('popup-container');
+        const chatContainer = document.getElementById('chat-container');
+        const userForm = document.getElementById('user-form');
+        const messagesContainer = document.getElementById('messages-container');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+        const userAvatar = document.getElementById('user-avatar');
+        const emptyChat = document.getElementById('empty-chat');
+        const submitBtn = document.getElementById('submit-btn');
+        const chatInput = document.getElementById('chat-input');
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+        
+        // New elements for dashboard and popups
+        const dashboardIcon = document.getElementById('dashboard-icon');
+        const sidebarMenu = document.getElementById('sidebar-menu');
+        const closeSidebar = document.getElementById('close-sidebar');
+        const viewWebsite = document.getElementById('view-website');
+        const profileBtn = document.getElementById('profile');
+        const aboutBtn = document.getElementById('about');
+        const developerBtn = document.getElementById('developer');
+        const resetDataBtn = document.getElementById('reset-data');
+        const aboutPopup = document.getElementById('about-popup');
+        const developerPopup = document.getElementById('developer-popup');
+        const profilePopup = document.getElementById('profile-popup');
+        const closeAbout = document.getElementById('close-about');
+        const closeDeveloper = document.getElementById('close-developer');
+        const closeProfile = document.getElementById('close-profile');
+        const profileAvatar = document.getElementById('profile-avatar');
+        const profileName = document.getElementById('profile-name');
+        const profilePhone = document.getElementById('profile-phone');
+        const profileEmail = document.getElementById('profile-email');
+        const profileId = document.getElementById('profile-id');
+
+        // User data
+        let userData = null;
+        let userId = null;
+        let isBlocked = false;
+        let firstMessageSent = false;
+        let welcomeMessageSent = false;
+
+        // Check if user data exists in localStorage
+        function checkExistingUser() {
+            const savedUser = localStorage.getItem('chatUser');
+            if (savedUser) {
+                userData = JSON.parse(savedUser);
+                userId = userData.id;
+                
+                // Load saved dark mode
+                const isDarkMode = localStorage.getItem('darkMode') === 'true';
+                if (isDarkMode) {
+                    document.body.classList.add('dark-mode');
+                    darkModeToggle.checked = true;
+                }
+                
+                return true;
+            }
+            return false;
+        }
+
+        // Simulate loading process
+        setTimeout(() => {
+            loadingContainer.style.opacity = '0';
+            setTimeout(() => {
+                loadingContainer.style.display = 'none';
+                
+                if (checkExistingUser()) {
+                    // User exists, show chat directly
+                    initializeUserChat();
+                } else {
+                    // New user, show registration form
+                    popupContainer.style.display = 'flex';
+                }
+            }, 500);
+        }, 2000);
+
+        // Phone number validation for Bangladeshi numbers
+        function validateBangladeshiPhone(phone) {
+            const phoneRegex = /^1[3-9]\d{8}$/;
+            return phoneRegex.test(phone);
+        }
+
+        // Email validation
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Form validation
+        function validateForm() {
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('whatsapp').value.trim();
+            const email = document.getElementById('email').value.trim();
+            
+            let isValid = true;
+            
+            // Name validation
+            if (!name) {
+                document.getElementById('name-error').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('name-error').style.display = 'none';
+            }
+            
+            // Phone validation
+            if (!validateBangladeshiPhone(phone)) {
+                document.getElementById('phone-error').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('phone-error').style.display = 'none';
+            }
+            
+            // Email validation
+            if (!validateEmail(email)) {
+                document.getElementById('email-error').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('email-error').style.display = 'none';
+            }
+            
+            return isValid;
+        }
+
+        // Handle form submission
+        userForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('whatsapp').value.trim();
+            const email = document.getElementById('email').value.trim();
+            
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Registering...';
+            
+            userId = 'user_' + Date.now();
+            
+            userData = {
+                name,
+                whatsapp: '+880' + phone,
+                email,
+                photoUrl: "https://i.ibb.co.com/DH3Zmpdp/20251115-034512.png", // Default photo
+                timestamp: new Date().toISOString(),
+                id: userId,
+                darkMode: false
+            };
+            
+            // Save user data to localStorage for auto-login
+            localStorage.setItem('chatUser', JSON.stringify(userData));
+            
+            // Save user data to Firebase
+            database.ref('users/' + userId).set(userData)
+                .then(() => {
+                    // Initialize chat
+                    initializeUserChat();
+                })
+                .catch((error) => {
+                    console.error("Error saving user data:", error);
+                    alert("Registration failed. Please try again.");
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Start Chat';
+                });
+        });
+
+        // Initialize user chat
+        function initializeUserChat() {
+            // Update UI with user info
+            userAvatar.style.backgroundImage = `url(${userData.photoUrl})`;
+            userAvatar.textContent = '';
+            
+            // Hide popup and show chat
+            popupContainer.style.display = 'none';
+            chatContainer.style.display = 'flex';
+            
+            // Check if user is blocked
+            checkIfBlocked();
+            
+            // Load existing messages for this user
+            loadUserMessages();
+            
+            // Update profile popup
+            updateProfilePopup();
+        }
+
+        // Update profile popup with user data
+        function updateProfilePopup() {
+            profileAvatar.src = userData.photoUrl;
+            profileName.textContent = userData.name;
+            profilePhone.textContent = userData.whatsapp;
+            profileEmail.textContent = userData.email;
+            profileId.textContent = userData.id;
+        }
+
+        // Check if user is blocked
+        function checkIfBlocked() {
+            database.ref('blocked_users/' + userId).on('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    isBlocked = true;
+                    showBlockedMessage();
+                } else {
+                    isBlocked = false;
+                    hideBlockedMessage();
+                }
+            });
+        }
+
+        // Show blocked message
+        function showBlockedMessage() {
+            // Remove any existing blocked message
+            const existingBlocked = document.querySelector('.blocked-message');
+            if (existingBlocked) {
+                existingBlocked.remove();
+            }
+            
+            // Create blocked message
+            const blockedDiv = document.createElement('div');
+            blockedDiv.classList.add('blocked-message');
+            blockedDiv.innerHTML = `
+                <div class="blocked-icon">🚫</div>
+                <h3>You are blocked</h3>
+                <p>You have been blocked by the admin. You can no longer send messages.</p>
+            `;
+            
+            // Insert before chat input
+            chatInput.parentNode.insertBefore(blockedDiv, chatInput);
+            
+            // Disable chat input
+            chatInput.style.display = 'none';
+        }
+
+        // Hide blocked message
+        function hideBlockedMessage() {
+            const blockedDiv = document.querySelector('.blocked-message');
+            if (blockedDiv) {
+                blockedDiv.remove();
+            }
+            
+            // Enable chat input
+            chatInput.style.display = 'flex';
+        }
+
+        // Send message function
+        function sendMessage() {
+            if (isBlocked) {
+                alert("You are blocked and cannot send messages.");
+                return;
+            }
+            
+            const messageText = messageInput.value.trim();
+            
+            if (messageText && userData) {
+                const message = {
+                    text: messageText,
+                    sender: userData.name,
+                    senderId: userId,
+                    timestamp: new Date().toISOString(),
+                    userId: userId,
+                    type: 'user_to_admin'
+                };
+                
+                // Save message to Firebase under user's messages
+                database.ref('user_messages/' + userId).push(message);
+                
+                // Also save to admin's inbox
+                database.ref('admin_inbox/' + userId).push(message);
+                
+                // Clear input
+                messageInput.value = '';
+                
+                // Hide empty chat message if it's the first message
+                if (emptyChat.style.display !== 'none') {
+                    emptyChat.style.display = 'none';
+                }
+                
+                // Check if this is the first message
+                if (!firstMessageSent) {
+                    firstMessageSent = true;
+                    
+                    // Send welcome message after a delay
+                    setTimeout(() => {
+                        sendWelcomeMessage();
+                    }, 2000);
+                }
+                
+                // Scroll to bottom
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        }
+
+        // Send welcome message
+        function sendWelcomeMessage() {
+            if (welcomeMessageSent) return;
+            
+            const welcomeMessage = {
+                text: "Hello! Thank you for contacting X_Zone_Official support. Our team will respond to your message shortly. How can we assist you today?",
+                sender: "X_Zone_Official Support",
+                senderId: "admin",
+                timestamp: new Date().toISOString(),
+                userId: userId,
+                type: 'admin_to_user'
+            };
+            
+            // Save welcome message to user's messages
+            database.ref('user_messages/' + userId).push(welcomeMessage);
+            
+            // Also save to admin's inbox
+            database.ref('admin_inbox/' + userId).push(welcomeMessage);
+            
+            welcomeMessageSent = true;
+        }
+
+        // Load messages for this specific user
+        function loadUserMessages() {
+            database.ref('user_messages/' + userId).on('value', (snapshot) => {
+                messagesContainer.innerHTML = '';
+                
+                if (snapshot.exists()) {
+                    const messages = [];
+                    snapshot.forEach((childSnapshot) => {
+                        messages.push({
+                            id: childSnapshot.key,
+                            ...childSnapshot.val()
+                        });
+                    });
+                    
+                    // Sort messages by timestamp
+                    messages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                    
+                    // Display messages
+                    messages.forEach(message => {
+                        displayMessage(message);
+                    });
+                    
+                    // Check if user has sent any messages
+                    const userMessages = messages.filter(msg => msg.senderId === userId);
+                    if (userMessages.length > 0) {
+                        firstMessageSent = true;
+                    }
+                    
+                    // Hide empty chat message since we have messages
+                    emptyChat.style.display = 'none';
+                } else {
+                    // Show empty chat message if no messages
+                    emptyChat.style.display = 'block';
+                }
+                
+                // Scroll to bottom
+                setTimeout(() => {
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }, 100);
+            });
+        }
+
+        // Display a message in the chat
+        function displayMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            
+            // Check if message is from current user
+            if (message.senderId === userId) {
+                messageDiv.classList.add('sent');
+            } else {
+                messageDiv.classList.add('received');
+            }
+            
+            const time = new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.innerHTML = `
+                <div>${message.text}</div>
+                <div class="message-time">${time}</div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+        }
+
+        // Event listeners for sending messages
+        sendButton.addEventListener('click', sendMessage);
+        
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Real-time input validation
+        document.getElementById('name').addEventListener('input', function() {
+            if (this.value.trim()) {
+                document.getElementById('name-error').style.display = 'none';
+            }
+        });
+
+        document.getElementById('whatsapp').addEventListener('input', function() {
+            if (validateBangladeshiPhone(this.value.trim())) {
+                document.getElementById('phone-error').style.display = 'none';
+            }
+        });
+
+        document.getElementById('email').addEventListener('input', function() {
+            if (validateEmail(this.value.trim())) {
+                document.getElementById('email-error').style.display = 'none';
+            }
+        });
+        
+        // Dashboard and menu functionality
+        dashboardIcon.addEventListener('click', function() {
+            sidebarMenu.classList.add('active');
+        });
+        
+        closeSidebar.addEventListener('click', function() {
+            sidebarMenu.classList.remove('active');
+        });
+        
+        viewWebsite.addEventListener('click', function() {
+            window.open('https://x-zone-official.vercel.app', '_blank');
+            sidebarMenu.classList.remove('active');
+        });
+        
+        profileBtn.addEventListener('click', function() {
+            sidebarMenu.classList.remove('active');
+            profilePopup.style.display = 'flex';
+        });
+        
+        aboutBtn.addEventListener('click', function() {
+            sidebarMenu.classList.remove('active');
+            aboutPopup.style.display = 'flex';
+        });
+        
+        developerBtn.addEventListener('click', function() {
+            sidebarMenu.classList.remove('active');
+            developerPopup.style.display = 'flex';
+        });
+        
+        resetDataBtn.addEventListener('click', function() {
+            if (confirm('Are you sure you want to reset all data? This will delete your account and all messages.')) {
+                // Clear localStorage
+                localStorage.removeItem('chatUser');
+                localStorage.removeItem('darkMode');
+                
+                // Reset user data
+                userData = null;
+                userId = null;
+                
+                // Hide chat and show registration form
+                chatContainer.style.display = 'none';
+                popupContainer.style.display = 'flex';
+                
+                // Reset form
+                userForm.reset();
+                
+                // Reset dark mode
+                document.body.classList.remove('dark-mode');
+                darkModeToggle.checked = false;
+                
+                // Close sidebar
+                sidebarMenu.classList.remove('active');
+            }
+        });
+        
+        closeAbout.addEventListener('click', function() {
+            aboutPopup.style.display = 'none';
+        });
+        
+        closeDeveloper.addEventListener('click', function() {
+            developerPopup.style.display = 'none';
+        });
+        
+        closeProfile.addEventListener('click', function() {
+            profilePopup.style.display = 'none';
+        });
+        
+        // Dark mode toggle
+        darkModeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('darkMode', 'true');
+                
+                // Update user dark mode in Firebase if logged in
+                if (userData) {
+                    database.ref('users/' + userId + '/darkMode').set(true);
+                }
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', 'false');
+                
+                // Update user dark mode in Firebase if logged in
+                if (userData) {
+                    database.ref('users/' + userId + '/darkMode').set(false);
+                }
+            }
+        });
+        
+        // Close popups when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target === aboutPopup) {
+                aboutPopup.style.display = 'none';
+            }
+            if (event.target === developerPopup) {
+                developerPopup.style.display = 'none';
+            }
+            if (event.target === profilePopup) {
+                profilePopup.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
